@@ -10,16 +10,12 @@ import pytest
 import quantecon as qe
 
 
-# `matrix_eqn` is checked in test_matrix_eqn.py
-EXCLUDED = {'matrix_eqn'}
-
-
 def _shim_names():
     # A shim `quantecon/<name>.py` forwards to `quantecon/_<name>.py`
     modules = {info.name for info in pkgutil.iter_modules(qe.__path__)}
     return sorted(
         name for name in modules
-        if '_' + name in modules and name not in EXCLUDED
+        if '_' + name in modules
     )
 
 
