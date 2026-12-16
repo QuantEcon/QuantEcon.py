@@ -9,3 +9,5 @@ graph_tools
     :show-inheritance:
 
 .. autofunction:: random_tournament_graph
+
+.. autofunction:: annotate_nodes
