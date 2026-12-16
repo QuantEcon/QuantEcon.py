@@ -75,6 +75,7 @@ def test_solve_discrete_riccati_system_overflow_raises():
                 beta=1.0
             )
     assert "stabilized without discounting" in str(excinfo.exception)
+    assert "512 iterations" in str(excinfo.exception)
 
 
 def test_solve_discrete_riccati_overflow_raises():

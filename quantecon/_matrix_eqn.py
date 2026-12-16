@@ -320,7 +320,7 @@ def solve_discrete_riccati_system(Π, As, Bs, Cs, Qs, Rs, Ns, beta,
             # An overflowed iterate gives a NaN error, which would end the
             # loop as if it had converged.
             if not np.isfinite(error):
-                raise ValueError(fail_msg.format(iteration))
+                raise ValueError(fail_msg.format(iteration + 1))
 
             Ps[:, :, :] = Ps1[:, :, :]
             iteration += 1
