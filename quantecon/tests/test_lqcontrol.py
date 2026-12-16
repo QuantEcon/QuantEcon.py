@@ -362,3 +362,32 @@ class TestLQMarkov:
         lq = LQMarkov([[1.]], [1.], [1.], [.5], [0.], beta=1.05)
 
         assert lq.beta == 1.05
+
+    def test_compute_sequence_uses_current_regime(self):
+        # Alternating regimes with distinct A, B, and C matrices: stepping from
+        # x_t to x_{t+1} must use A(s_t), B(s_t), C(s_t) (#985).
+        Π = np.array([[0., 1.],
+                      [1., 0.]])
+        As = np.array([1.2, 0.5])
+        Bs = np.array([1.0, 0.3])
+        Cs = np.array([0.4, 2.0])
+        beta, x0, T = 0.9, 1.0, 200
+
+        # Deterministic case: realised discounted cost matches x0' P(s_0) x0
+        lq_det = LQMarkov(Π, Qs=[1., 1.], Rs=[1., 1.], As=As, Bs=Bs, beta=beta)
+        Ps, _, Fs = lq_det.stationary_values()
+        for seed in (0, 1):
+            x, u, _, s = lq_det.compute_sequence(x0, ts_length=T,
+                                                 random_state=seed)
+            x, u = x[0], u[0]
+            assert_allclose(x[1:], As[s[:-1]] * x[:-1] + Bs[s[:-1]] * u)
+            realised = np.sum(beta**np.arange(T) * (x[:T]**2 + u**2))
+            assert_allclose(realised, Ps[s[0], 0, 0] * x0**2, rtol=1e-7)
+
+        # Stochastic case: shock term uses C(s_t) w_{t+1}
+        lq_sto = LQMarkov(Π, Qs=[1., 1.], Rs=[1., 1.], As=As, Bs=Bs, Cs=Cs,
+                          beta=beta)
+        x, u, w, s = lq_sto.compute_sequence(x0, ts_length=25, random_state=0)
+        expected = As[s[:-1]] * x[0, :-1] + Bs[s[:-1]] * u[0] + Cs[s[:-1]] * w[0, 1:]
+        assert_allclose(x[0, 1:], expected)
+
