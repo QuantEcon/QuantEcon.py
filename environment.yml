@@ -3,7 +3,10 @@ channels:
   - conda-forge
   - defaults
 dependencies:
-  - coverage
+  # <7.17.5: coverage 7.17.5 removed Collector.lock_data, which Numba's JIT
+  # coverage hook (NUMBA_JIT_COVERAGE, set by the Coverage job) still calls
+  # as of Numba 0.68.1. Lift once a Numba release supports the new API.
+  - coverage<7.17.5
   - numpy
   - scipy
   - pandas

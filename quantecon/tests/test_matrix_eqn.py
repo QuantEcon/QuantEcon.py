@@ -4,7 +4,9 @@ Tests for quantecon.util
 """
 import numpy as np
 from numpy.testing import assert_allclose, assert_raises
+import quantecon as qe
 from quantecon import _matrix_eqn as qme
+from quantecon import matrix_eqn as deprecated_matrix_eqn
 
 
 def test_solve_discrete_lyapunov_zero():
@@ -84,3 +86,10 @@ def test_solve_discrete_riccati_overflow_raises():
         with assert_raises(ValueError) as excinfo:
             qme.solve_discrete_riccati(2., 0., 1., 1.)
     assert "Convergence failed" in str(excinfo.exception)
+
+
+def test_deprecated_matrix_eqn_names_are_exported_by_quantecon():
+    # The `quantecon.matrix_eqn` shim tells users to import each of its names
+    # from the `quantecon` namespace, so that advice has to work.
+    for name in deprecated_matrix_eqn.__all__:
+        assert getattr(qe, name) is getattr(qme, name)
