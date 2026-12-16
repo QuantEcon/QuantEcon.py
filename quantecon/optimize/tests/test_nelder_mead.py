@@ -221,6 +221,9 @@ class TestMaximization():
 
     def test_rotated_hyper_ellipsoid(self):
         d = 5
+        # Seeded: about 0.07% of N(0, 1) starting points stop short of
+        # atol=1e-6 (gh-993). From seed 42 the solver reaches
+        # max|x| ~ 1e-8, well inside the tolerance.
         x0 = np.random.default_rng(42).normal(size=d)
         bounds = np.array([[-65.536, 65.536]] * d)
 
