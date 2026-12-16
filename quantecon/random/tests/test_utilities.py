@@ -68,6 +68,12 @@ def test_sample_without_replacement_value_error():
     assert_raises(ValueError, sample_without_replacement, 2, 3)
 
 
+def test_sample_without_replacement_type_error():
+    # non-integer n
+    assert_raises(TypeError, sample_without_replacement, 10.0, 3)
+    assert_raises(TypeError, sample_without_replacement, np.float64(10), 3)
+
+
 # draw #
 
 @njit
@@ -121,6 +127,17 @@ class TestDraw:
             assert_(isinstance(out, numbers.Integral))
 
         size = 10
+        for func in self.draw_funcs:
+            out = func(self.cdf, size)
+            assert_(out.shape == (size,))
+
+    def test_numpy_integer_size(self):
+        """
+        A numpy integer `size` must request an array, as a Python `int`
+        does and as the jitted path already did. See #918.
+
+        """
+        size = np.int64(10)
         for func in self.draw_funcs:
             out = func(self.cdf, size)
             assert_(out.shape == (size,))
