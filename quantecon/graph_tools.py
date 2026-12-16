@@ -7,7 +7,7 @@ import warnings
 from . import _graph_tools
 
 
-__all__ = ['DiGraph', 'random_tournament_graph', 'annotate_nodes']
+__all__ = ['DiGraph', 'random_tournament_graph']
 
 
 def __dir__():

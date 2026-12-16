@@ -21,6 +21,7 @@ from . import optimize
 from . import timings
 
 #-Objects-#
+from ._ce_util import ckron, gridmake
 from ._compute_fp import compute_fixed_point
 from ._discrete_rv import DiscreteRV
 from ._dle import DLE
@@ -30,7 +31,7 @@ from ._estspec import smooth, periodogram, ar_periodogram
 from ._graph_tools import DiGraph, random_tournament_graph
 from ._gridtools import (
     cartesian, mlinspace, cartesian_nearest_index, simplex_grid, simplex_index,
-    num_compositions
+    num_compositions, num_compositions_jit
 )
 from ._inequality import lorenz_curve, gini_coefficient, shorrocks_index, \
     rank_size
@@ -41,7 +42,7 @@ from ._lqcontrol import LQ, LQMarkov
 from ._filter import hamilton_filter
 from ._lqnash import nnash
 from ._ivp import IVP
-from ._lss import LinearStateSpace
+from ._lss import LinearStateSpace, simulate_linear_model
 from ._matrix_eqn import solve_discrete_lyapunov, solve_discrete_riccati
 from ._quadsums import var_quadratic_sum, m_quadratic_sum
 #->Propose Delete From Top Level
