@@ -164,10 +164,11 @@ class DiGraph:
     @property
     def node_labels(self):
         """
-        ndarray or None: Labels of the nodes, an array of length n, or
-        None if no labels are set. When set, the value must be an
-        array_like of length n with data homogeneous in type; otherwise
-        a ValueError is raised.
+        Labels of the nodes, an array of length n, or None if no labels
+        are set.
+
+        When set, the value must be an array_like of length n with data
+        homogeneous in type; otherwise a ValueError is raised.
 
         """
         return self._node_labels
@@ -206,7 +207,7 @@ class DiGraph:
     @property
     def num_strongly_connected_components(self):
         """
-        int: Number of strongly connected components of the digraph.
+        Number of strongly connected components of the digraph.
 
         """
         if self._num_scc is None:
@@ -216,9 +217,8 @@ class DiGraph:
     @property
     def scc_proj(self):
         """
-        ndarray(int, ndim=1): Array of length n whose i-th entry is the
-        label (an integer from 0 to
-        ``num_strongly_connected_components - 1``) of the strongly
+        Array of length n whose i-th entry is the label (an integer from
+        0 to ``num_strongly_connected_components - 1``) of the strongly
         connected component that node i belongs to.
 
         """
@@ -229,8 +229,8 @@ class DiGraph:
     @property
     def is_strongly_connected(self):
         """
-        bool: Whether the digraph is strongly connected, i.e., whether
-        every node is reachable from every other node.
+        Whether the digraph is strongly connected, i.e., whether every
+        node is reachable from every other node.
 
         """
         return (self.num_strongly_connected_components == 1)
@@ -271,9 +271,9 @@ class DiGraph:
     @property
     def sink_scc_labels(self):
         """
-        ndarray(int, ndim=1): Labels (as used in `scc_proj`) of the sink
-        strongly connected components, i.e., the strongly connected
-        components with no edge leading out to another component.
+        Labels (as used in `scc_proj`) of the sink strongly connected
+        components, i.e., the strongly connected components with no edge
+        leading out to another component.
 
         """
         if self._sink_scc_labels is None:
@@ -283,8 +283,7 @@ class DiGraph:
     @property
     def num_sink_strongly_connected_components(self):
         """
-        int: Number of sink strongly connected components of the
-        digraph.
+        Number of sink strongly connected components of the digraph.
 
         """
         return len(self.sink_scc_labels)
@@ -292,9 +291,9 @@ class DiGraph:
     @property
     def strongly_connected_components_indices(self):
         """
-        list(ndarray(int)): List of arrays of node indices, one array
-        for each strongly connected component, ordered by component
-        label as in `scc_proj`.
+        List of arrays of node indices, one array for each strongly
+        connected component, ordered by component label as in
+        `scc_proj`.
 
         Examples
         --------
@@ -321,9 +320,9 @@ class DiGraph:
     @annotate_nodes
     def strongly_connected_components(self):
         """
-        list(ndarray): List of arrays, one for each strongly connected
-        component, containing the labels of its nodes if `node_labels`
-        is not None, or their indices otherwise.
+        List of arrays, one for each strongly connected component,
+        containing the labels of its nodes if `node_labels` is not None,
+        or their indices otherwise.
 
         Examples
         --------
@@ -345,8 +344,8 @@ class DiGraph:
     @property
     def sink_strongly_connected_components_indices(self):
         """
-        list(ndarray(int)): List of arrays of node indices, one array
-        for each sink strongly connected component.
+        List of arrays of node indices, one array for each sink strongly
+        connected component.
 
         Examples
         --------
@@ -373,9 +372,9 @@ class DiGraph:
     @annotate_nodes
     def sink_strongly_connected_components(self):
         """
-        list(ndarray): List of arrays, one for each sink strongly
-        connected component, containing the labels of its nodes if
-        `node_labels` is not None, or their indices otherwise.
+        List of arrays, one for each sink strongly connected component,
+        containing the labels of its nodes if `node_labels` is not None,
+        or their indices otherwise.
 
         """
         return self.sink_strongly_connected_components_indices
@@ -443,10 +442,11 @@ class DiGraph:
     @property
     def period(self):
         """
-        int: Period of the digraph, the greatest common divisor of the
-        lengths of its cycles. Defined only for a strongly connected
-        digraph; for a single node, with or without a self loop, the
-        period is set to 1.
+        Period of the digraph, the greatest common divisor of the
+        lengths of its cycles.
+
+        Defined only for a strongly connected digraph; for a single
+        node, with or without a self loop, the period is set to 1.
 
         Raises
         ------
@@ -474,8 +474,9 @@ class DiGraph:
     @property
     def is_aperiodic(self):
         """
-        bool: Whether the digraph is aperiodic, i.e., whether its
-        period is 1. Defined only for a strongly connected digraph.
+        Whether the digraph is aperiodic, i.e., whether its period is 1.
+
+        Defined only for a strongly connected digraph.
 
         Raises
         ------
@@ -488,12 +489,14 @@ class DiGraph:
     @property
     def cyclic_components_indices(self):
         """
-        list(ndarray(int)): List of arrays of node indices, one array
-        for each cyclic component. If the period is d > 1, the nodes
-        split into d cyclic components such that every edge leads from
-        one component to the next (cyclically); if the digraph is
-        aperiodic, the single cyclic component contains all the nodes.
-        Defined only for a strongly connected digraph.
+        List of arrays of node indices, one array for each cyclic
+        component.
+
+        If the period is d > 1, the nodes split into d cyclic components
+        such that every edge leads from one component to the next
+        (cyclically); if the digraph is aperiodic, the single cyclic
+        component contains all the nodes. Defined only for a strongly
+        connected digraph.
 
         Raises
         ------
@@ -526,10 +529,11 @@ class DiGraph:
     @annotate_nodes
     def cyclic_components(self,):
         """
-        list(ndarray): List of arrays, one for each cyclic component,
-        containing the labels of its nodes if `node_labels` is not
-        None, or their indices otherwise. Defined only for a strongly
-        connected digraph.
+        List of arrays, one for each cyclic component, containing the
+        labels of its nodes if `node_labels` is not None, or their
+        indices otherwise.
+
+        Defined only for a strongly connected digraph.
 
         Raises
         ------
