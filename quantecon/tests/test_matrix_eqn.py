@@ -91,6 +91,65 @@ def test_discrete_lyapunov_bartels_stewart_is_unchanged():
     assert_allclose(x, [[-32 / 9]], rtol=1e-15, atol=0)
 
 
+def test_discrete_lyapunov_doubling_unforced_constant_state():
+    a = np.array([[1., 0.], [.1, .9]])
+    b = np.diag([0., 1.])
+    expected = np.diag([0., 1 / (1 - .9**2)])
+    assert_allclose(qme.solve_discrete_lyapunov(a, b), expected)
+
+
+def test_discrete_lyapunov_doubling_unreachable_unstable_state():
+    a = np.diag([0., 2.])
+    b = np.diag([1., 0.])
+    assert_allclose(qme.solve_discrete_lyapunov(a, b), b, rtol=0, atol=0)
+
+
+def test_discrete_lyapunov_doubling_reachability_is_transitive():
+    a = np.zeros((5, 5))
+    a[1, 0], a[2, 1], a[3, 2], a[4, 4] = .5, .5, .5, 1.5
+    b = np.zeros_like(a)
+    b[0, 1] = 2
+    expected = b.copy()
+    expected[1, 2], expected[2, 3] = .5, .125
+    assert_allclose(
+        qme.solve_discrete_lyapunov(a, b), expected, rtol=0, atol=0
+    )
+
+
+def test_discrete_lyapunov_doubling_rounded_stagnation():
+    v = np.array([1., 1., 1., 1.])
+    w = np.array([1., 1., -1., -1.])
+    z = np.array([1., -1., 1., -1.])
+    a = (2.0**-28 * np.outer(w, v) + 2.0**15 * np.outer(z, w)) / 4
+    b = np.outer(v, v)
+    assert np.array_equal(b + a @ b @ a.T, b)
+    expected = b + 2.0**-26 * np.outer(z, z)
+    assert_allclose(
+        qme.solve_discrete_lyapunov(a, b), expected, rtol=5e-13, atol=0
+    )
+
+
+def test_discrete_lyapunov_doubling_underflow_is_not_annihilation():
+    a = np.zeros((3, 3))
+    a[1, 0], a[2, 1] = 2.0**-600, 2.0**600
+    b = np.diag([2.0**-600, 0., 0.])
+    assert not (a @ b).any()
+    expected = np.diag([2.0**-600, 0., 2.0**-600])
+    assert_allclose(
+        qme.solve_discrete_lyapunov(a, b), expected, rtol=0, atol=0
+    )
+
+
+def test_discrete_lyapunov_doubling_integral_inputs_do_not_wrap():
+    a = np.zeros((2, 2), dtype=np.int64)
+    a[1, 0] = 2**32
+    b = np.diag([1, 0]).astype(np.int64)
+    expected = np.diag([1., 2.0**64])
+    assert_allclose(
+        qme.solve_discrete_lyapunov(a, b), expected, rtol=0, atol=0
+    )
+
+
 def test_solve_discrete_riccati_system_beta_ge_one_failure_message():
     Π = np.ones((1, 1))
     As = np.ones((1, 1, 1))

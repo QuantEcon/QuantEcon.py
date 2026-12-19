@@ -9,6 +9,8 @@ TODO: 1. See issue 47 on github repository, should add support for
       Sylvester equations
       2. Fix warnings from checking conditioning of matrices
 """
+from fractions import Fraction
+
 import numpy as np
 from numpy.linalg import solve
 from scipy.linalg import solve_discrete_lyapunov as sp_solve_discrete_lyapunov
@@ -16,6 +18,44 @@ from scipy.linalg import solve_discrete_are as sp_solve_discrete_are
 
 
 EPS = np.finfo(float).eps
+
+
+def _lyapunov_active_indices(A, B):
+    """Close the coordinate support of B under the action of A."""
+    active = np.any(B != 0, axis=0) | np.any(B != 0, axis=1)
+    if active.all() or not active.any():
+        return np.flatnonzero(active)
+
+    pending = list(np.flatnonzero(active))
+    while pending:
+        column = pending.pop()
+        new = np.flatnonzero((A[:, column] != 0) & ~active)
+        active[new] = True
+        if active.all():
+            break
+        pending.extend(new)
+    return np.flatnonzero(active)
+
+
+def _exact_zero_product(A, B):
+    """Check a computed zero product using exact input values."""
+    if (A.dtype.kind not in "biufc" or B.dtype.kind not in "biufc"
+            or not np.isfinite(A).all() or not np.isfinite(B).all()):
+        return False
+
+    def convert(value):
+        return Fraction(*value.as_integer_ratio()) if hasattr(
+            value, "as_integer_ratio"
+        ) else Fraction(int(value))
+
+    def exact(a):
+        return np.frompyfunc(convert, 1, 1)(a)
+
+    ar, br = exact(A.real), exact(B.real)
+    if not (np.iscomplexobj(A) or np.iscomplexobj(B)):
+        return not (ar @ br).any()
+    ai, bi = exact(A.imag), exact(B.imag)
+    return not (ar @ br - ai @ bi).any() and not (ar @ bi + ai @ br).any()
 
 
 def solve_discrete_lyapunov(A, B, max_it=50, method="doubling"):
@@ -41,8 +81,11 @@ def solve_discrete_lyapunov(A, B, max_it=50, method="doubling"):
     Parameters
     ----------
     A : array_like(float, ndim=2)
-        An n x n matrix as described above. The doubling method assumes
-        that the eigenvalues of A lie strictly inside the unit disk.
+        An n x n matrix as described above. The doubling method uses the
+        coordinates reached by the nonzero rows and columns of B under
+        A. The eigenvalues on these coordinates are assumed to lie
+        strictly inside the unit disk. An exactly annihilated right-hand
+        side is also supported.
     B : array_like(float, ndim=2)
         An n x n matrix giving the right-hand side of the equation.
     max_it : scalar(int), optional(default=50)
@@ -58,12 +101,40 @@ def solve_discrete_lyapunov(A, B, max_it=50, method="doubling"):
     gamma1 : array_like(float, ndim=2)
         Represents the value :math:`X`
 
+    Notes
+    -----
+    For the doubling method, a reachable unstable mode can cause
+    non-finite iterates or exhaustion of the iteration limit. In either
+    case the method raises ValueError.
+
     """
     if method == "doubling":
-        A, B = list(map(np.atleast_2d, [A, B]))
-        alpha0 = A
-        gamma0 = B
-        zero_rhs = not B.any()
+        A, B = map(np.atleast_2d, (A, B))
+        if (A.ndim != 2 or B.ndim != 2 or A.shape != B.shape
+                or A.shape[0] != A.shape[1]):
+            raise ValueError("A and B must be square matrices of the same size")
+
+        # Do not let integer arithmetic wrap before the norm check.
+        if A.dtype.kind in "biu" or B.dtype.kind in "biu":
+            dtype = np.result_type(A.dtype, B.dtype, np.float64)
+            A, B = A.astype(dtype, copy=False), B.astype(dtype, copy=False)
+        active = _lyapunov_active_indices(A, B)
+        if active.size == 0:
+            if max_it < 2:
+                raise ValueError(
+                    "Exceeded maximum iterations 2, check input matrices"
+                )
+            return np.zeros(B.shape, dtype=np.result_type(A, B))
+
+        # E is the coordinate inclusion for active. Then A E = E A_I
+        # and B = E B_I E*, so both every summand and the tail embed.
+        reduced = active.size < A.shape[0]
+        if reduced:
+            idx = np.ix_(active, active)
+            alpha0 = A[idx]
+            gamma0 = B[idx]
+        else:
+            alpha0, gamma0 = A, B
         n_its = 1
 
         while True:
@@ -76,11 +147,16 @@ def solve_discrete_lyapunov(A, B, max_it=50, method="doubling"):
                 raise ValueError(msg.format(n_its))
 
             if not np.isfinite(gamma1).all():
-                raise ValueError("Non-finite values in Lyapunov doubling; check input matrices")
+                raise ValueError(
+                    "Non-finite values in Lyapunov doubling; check input matrices"
+                )
 
-            # Preserve exact invariant right-hand sides, including a zero
-            # RHS or a nonexpansive transition that annihilates the sum.
-            if zero_rhs or (not left.any() and np.abs(alpha0).sum(axis=1).max() <= 1):
+            # A @ B = 0 exactly implies that all later terms vanish.
+            # Use exact input values for this exceptional first step:
+            # a floating zero alone may be the result of underflow.
+            if n_its == 2 and not left.any() and _exact_zero_product(
+                alpha0, gamma0
+            ):
                 break
 
             alpha0 = alpha0 @ alpha0
@@ -92,6 +168,11 @@ def solve_discrete_lyapunov(A, B, max_it=50, method="doubling"):
             if np.abs(alpha0).sum(axis=1).max() <= 3e-8:
                 break
             gamma0 = gamma1
+
+        if reduced:
+            result = np.zeros(B.shape, dtype=gamma1.dtype)
+            result[idx] = gamma1
+            gamma1 = result
 
     elif method == "bartels-stewart":
         gamma1 = sp_solve_discrete_lyapunov(A, B)
