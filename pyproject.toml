@@ -68,7 +68,5 @@ exclude = [
   "docs/",
   "quantecon/tests/",
   "quantecon/util/tests",
-  "Makefile",
   "environment.yml",
-  "readthedocs.yml",
 ]
