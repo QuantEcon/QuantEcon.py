@@ -43,6 +43,11 @@ def _exact_zero_product(A, B):
             or not np.isfinite(A).all() or not np.isfinite(B).all()):
         return False
 
+    # A nonzero term requires a nonzero column of A and a nonzero row
+    # of B at the same inner index. Otherwise nothing can underflow.
+    if not (A.any(axis=0) & B.any(axis=1)).any():
+        return True
+
     def convert(value):
         return Fraction(*value.as_integer_ratio()) if hasattr(
             value, "as_integer_ratio"
@@ -112,7 +117,9 @@ def solve_discrete_lyapunov(A, B, max_it=50, method="doubling"):
         A, B = map(np.atleast_2d, (A, B))
         if (A.ndim != 2 or B.ndim != 2 or A.shape != B.shape
                 or A.shape[0] != A.shape[1]):
-            raise ValueError("A and B must be square matrices of the same size")
+            raise ValueError(
+                "A and B must be square matrices of the same size"
+            )
 
         # Do not let integer arithmetic wrap before the norm check.
         if A.dtype.kind in "biu" or B.dtype.kind in "biu":
@@ -148,7 +155,8 @@ def solve_discrete_lyapunov(A, B, max_it=50, method="doubling"):
 
             if not np.isfinite(gamma1).all():
                 raise ValueError(
-                    "Non-finite values in Lyapunov doubling; check input matrices"
+                    "Non-finite values in Lyapunov doubling; "
+                    "check input matrices"
                 )
 
             # A @ B = 0 exactly implies that all later terms vanish.

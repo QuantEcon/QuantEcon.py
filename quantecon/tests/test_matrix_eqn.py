@@ -2,9 +2,22 @@
 Tests for quantecon.util
 
 """
+from unittest.mock import patch
+
 import numpy as np
 from numpy.testing import assert_allclose, assert_raises
 from quantecon import _matrix_eqn as qme
+
+
+def test_solve_discrete_lyapunov_structural_zero():
+    A = np.zeros((4, 4))
+    B = np.eye(4)
+
+    # A structural zero must not require Fraction arithmetic.
+    with patch.object(qme, "Fraction", side_effect=AssertionError):
+        X = qme.solve_discrete_lyapunov(A, B)
+
+    assert_allclose(X, B)
 
 
 def test_solve_discrete_lyapunov_zero():
