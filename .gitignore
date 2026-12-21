@@ -6,7 +6,6 @@ build/
 quantecon.egg-info/
 *.DS_Store
 *.TODO
-*.noseids
 *.coverage
 *.h5
 *.lcov
