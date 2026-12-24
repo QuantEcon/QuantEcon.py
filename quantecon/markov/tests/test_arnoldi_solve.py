@@ -292,6 +292,23 @@ def test_explicit_invalid_transition_entries(as_matrix, data):
         arnoldi_solve(as_matrix(data), tol=1e-2)
 
 
+@pytest.mark.parametrize("dtype", ["timedelta64[D]", "datetime64[D]",
+                                  np.complex128, object])
+def test_explicit_unsupported_dtype_raises_value_error(dtype):
+    P = np.array([[1]], dtype=dtype)
+    with pytest.raises(ValueError, match="transition matrix must be real numeric"):
+        arnoldi_solve(P)
+
+
+@pytest.mark.parametrize("as_matrix", [np.asarray, sparse.csr_array])
+@pytest.mark.parametrize("dtype", [bool, np.int8, np.uint8, np.float32])
+def test_explicit_real_numeric_dtype_is_accepted(as_matrix, dtype):
+    P = as_matrix(np.array([[0, 1, 0], [0, 0, 1], [1, 0, 0]], dtype=dtype))
+    x = arnoldi_solve(P, x0=[1, 0, 0])
+    assert x.dtype == (np.float32 if dtype is np.float32 else np.float64)
+    assert_allclose(x, np.full(3, 1/3), atol=2e-7, rtol=0)
+
+
 @pytest.mark.parametrize("as_matrix", [sparse.coo_array, sparse.csr_array,
                                        sparse.csc_matrix])
 def test_sparse_duplicate_terms_are_coalesced_for_entry_sign(as_matrix):

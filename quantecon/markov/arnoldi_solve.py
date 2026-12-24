@@ -157,9 +157,8 @@ def arnoldi_solve(P, x0=None, tol=None, max_iter=None, ncv=None):
 
 
 def _check_explicit_stochastic(P, dtype):
-    if not np.issubdtype(P.dtype, np.number) and P.dtype.kind != 'b':
-        raise ValueError('the transition matrix must be real numeric')
-    if P.dtype.kind == 'c':
+    # NumPy also considers timedelta64 a numeric subtype.
+    if P.dtype.kind not in 'biuf':
         raise ValueError('the transition matrix must be real numeric')
     if issparse(P):
         entries = P if P.format in ('csr', 'csc', 'coo') else P.tocoo()
