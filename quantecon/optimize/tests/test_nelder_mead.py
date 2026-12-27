@@ -146,6 +146,16 @@ def h(x):
     return -(abs(x[0]) + abs(x[1]))
 
 
+@njit
+def shrink_peak(x):
+    u0 = x[0] - 40.0
+    u1 = x[1] - 40.0
+    return (2.0 * np.exp(-20.0 * ((u0 - 1.0) ** 2 + u1 ** 2))
+            - 5.0 * np.sin(0.5 * np.pi * u1) ** 2
+            - (0.1 + 0.05 * np.tanh(u0 - 1.0)) * (u0 - 1.0) ** 2
+            - 0.2 * u1 ** 2)
+
+
 class TestMaximization():
     def test_rosenbrock(self):
         sol = np.array([1., 1.])
@@ -330,6 +340,39 @@ class TestMaximization():
 
         assert_allclose(results.x, sol)
         assert_allclose(results.fun, fun)
+
+    def test_rosenbrock_shrink(self):
+        tol_f = 1e-10
+        x0 = np.array([-4.0, -4.0])
+        res = nelder_mead(rosenbrock, x0, tol_f=tol_f)
+
+        vals = np.array([rosenbrock(v) for v in res.final_simplex])
+        assert res.success
+        assert_allclose(res.x, np.array([1.0, 1.0]), atol=1e-4)
+        assert_allclose(res.fun, 0.0, atol=1e-8)
+        assert vals.max() - vals.min() < tol_f
+
+    def test_goldstein_price_shrink(self):
+        tol_f = 1e-10
+        x0 = np.array([-4.0, 0.5])
+        res = nelder_mead(goldstein_price, x0, tol_f=tol_f)
+
+        vals = np.array([goldstein_price(v) for v in res.final_simplex])
+        assert res.success
+        assert_allclose(res.x, np.array([0.0, -1.0]), atol=1e-5)
+        assert_allclose(res.fun, -3.0)
+        assert vals.max() - vals.min() < tol_f
+
+    def test_shrink_improves_best_vertex(self):
+        tol_f = 1e-10
+        x0 = np.array([40.0, 40.0])
+        res = nelder_mead(shrink_peak, x0, tol_f=tol_f, tol_x=1e-15)
+
+        vals = np.array([shrink_peak(v) for v in res.final_simplex])
+        assert res.success
+        assert_allclose(res.x, np.array([41.0, 40.0]), atol=1e-5)
+        assert_allclose(res.fun, 2.0, atol=1e-8)
+        assert vals.max() - vals.min() < tol_f
 
 
 def test_invalid_bounds_1():
