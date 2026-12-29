@@ -138,7 +138,10 @@ When cutting a release, update ``CITATION.cff`` so the top-level
 ``version`` and ``date-released`` fields match the tag being published.
 Citation exporters use those fields for the software snapshot; the
 ``preferred-citation`` block remains the JOSS article and should not be
-edited as part of a routine release.
+edited as part of a routine release. Also verify that ``requires-python``,
+the Python trove classifiers, the CI matrix, ``docs/rtd-requirements.txt``,
+and the dependency floors in ``pyproject.toml`` still agree whenever
+supported Python versions or minimum dependencies change.
 
 Further questions
 -----------------
