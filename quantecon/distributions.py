@@ -44,15 +44,52 @@ class BetaBinomial:
 
     @property
     def mean(self):
+        r"""
+        Mean of the Beta-binomial distribution, given by
+
+        .. math::
+            \frac{n a}{a + b}.
+
+        Returns
+        -------
+        scalar(float)
+            Mean of the distribution.
+
+        """
         n, a, b = self.n, self.a, self.b
         return n * a / (a + b)
 
     @property
     def std(self):
+        r"""
+        Standard deviation of the Beta-binomial distribution, the square
+        root of the variance:
+
+        .. math::
+            \sqrt{\frac{n a b (a + b + n)}{(a + b)^2 (a + b + 1)}}.
+
+        Returns
+        -------
+        scalar(float)
+            Standard deviation of the distribution.
+
+        """
         return sqrt(self.var)
 
     @property
     def var(self):
+        r"""
+        Variance of the Beta-binomial distribution, given by
+
+        .. math::
+            \frac{n a b (a + b + n)}{(a + b)^2 (a + b + 1)}.
+
+        Returns
+        -------
+        scalar(float)
+            Variance of the distribution.
+
+        """
         n, a, b = self.n, self.a, self.b
         top = n*a*b * (a + b + n)
         btm = (a+b)**2.0 * (a+b+1.0)
@@ -60,6 +97,19 @@ class BetaBinomial:
 
     @property
     def skew(self):
+        r"""
+        Skewness of the Beta-binomial distribution, given by
+
+        .. math::
+            \frac{(a + b + 2n) (b - a)}{a + b + 2}
+            \sqrt{\frac{1 + a + b}{n a b (n + a + b)}}.
+
+        Returns
+        -------
+        scalar(float)
+            Skewness of the distribution.
+
+        """
         n, a, b = self.n, self.a, self.b
         t1 = (a+b+2*n) * (b - a) / (a+b+2)
         t2 = sqrt((1+a+b) / (n*a*b * (n+a+b)))
