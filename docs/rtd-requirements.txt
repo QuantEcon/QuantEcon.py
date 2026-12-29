@@ -1,9 +1,9 @@
 sphinx
 ipython
 numpydoc
-numba>=0.49
-numpy>=1.21.6
-scipy>=1.11
+numba>=0.61.0
+numpy>=1.26.0
+scipy>=1.11.2
 requests
 matplotlib
 sphinx_rtd_theme
